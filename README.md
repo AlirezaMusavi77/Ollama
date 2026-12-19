@@ -9,6 +9,7 @@ Documentation and operational runbooks for the self-hosted Ollama server running
 - **Phase 3 — Model and API evaluation:** completed with quality warnings.
 - **Persistent cross-chat memory:** planned, **not implemented**.
 - **GPU/Vulkan inference:** not verified; CPU inference is the current baseline.
+- **LAN access (2026-12-19)** — Open <https://192.168.11.109/> from `192.168.11.0/24` except gateway `192.168.11.1`. HTTP redirects to HTTPS. Internet publication remains pending.
 
 ## Server at a glance
 
@@ -26,6 +27,7 @@ Documentation and operational runbooks for the self-hosted Ollama server running
 | Buildx | 0.39.1 |
 | Docker Compose | 5.8.1 |
 | Open WebUI | 0.14.1-slim |
+| Nginx | 1.28.3, LAN HTTPS on `192.168.11.109:443`, HTTP redirect on port 80 |
 | Ollama API | 127.0.0.1:11434 (loopback only) |
 | Open WebUI | 127.0.0.1:8080 (loopback only) |
 
@@ -33,10 +35,20 @@ Documentation and operational runbooks for the self-hosted Ollama server running
 
 - [Implementation and operations report](docs/IMPLEMENTATION-AND-OPERATIONS.md)
 - [Project startup prompt for Codex or another assistant](docs/PROJECT-STARTUP-PROMPT.md)
+- [MikroTik network preparation for internet access](docs/MIKROTIK-INTERNET-ACCESS.md)
 
 ## Open the WebUI from your workstation
 
-Run this on the workstation that has the SSH alias configured:
+For LAN access, open <https://192.168.11.109/> and sign in with your own WebUI account. The self-signed certificate expires on 2027-01-18 UTC. Have the administrator configure client trust before signing in. The administrator can retrieve the public certificate over SSH on the workstation.
+
+```bash
+ssh ollama 'sudo -n cat /etc/nginx/webui-tls/test.crt' > ollama-lan.crt
+openssl x509 -in ollama-lan.crt -noout -fingerprint -sha256
+```
+
+Expected SHA-256 fingerprint is `50:93:A5:8C:DA:8B:2B:09:F0:7D:68:CB:B6:91:A2:EA:4C:A3:97:BF:A4:55:7C:38:81:65:0D:60:EE:83:81:0B`.
+
+For the existing SSH tunnel, run this on the workstation that has the SSH alias configured:
 
 ```bash
 ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:3000:127.0.0.1:8080 ollama

@@ -79,6 +79,8 @@ The `alireza` account was reported to have passwordless sudo. This is root-equiv
 
 ### Browser
 
+For LAN access, follow the [certificate and sign-in instructions](../README.md). Verify the current certificate before distributing it. The SSH tunnel remains available independently.
+
 Run on the workstation:
 
 ```bash
@@ -106,7 +108,7 @@ ssh -N -L 127.0.0.1:11434:127.0.0.1:11434 ollama
 ## 5. Security rules
 
 - Never expose Ollama port 11434 to a LAN or public network.
-- Never expose Open WebUI port 8080 directly; use the SSH tunnel.
+- Never expose Open WebUI port 8080 directly. Use the LAN HTTPS proxy or SSH tunnel.
 - Do not disable authentication.
 - Do not commit passwords, tokens, private keys, `.env` secrets, database files, or bootstrap credentials.
 - Do not print secrets in reports, logs or chat.
@@ -146,7 +148,7 @@ If a command may disrupt SSH connectivity, Docker networking, firewall behavior,
 - Loopback-only Ollama API.
 - Docker Engine and Compose installation.
 - Open WebUI deployment with authentication and persistent data.
-- SSH tunnel access to the browser UI.
+- LAN HTTPS and SSH tunnel access to the browser UI.
 - Model installation and baseline performance evaluation.
 - Native Ollama, streaming and OpenAI-compatible API checks.
 - Phase 1–3 documentation on the server.
@@ -158,7 +160,7 @@ If a command may disrupt SSH connectivity, Docker networking, firewall behavior,
 - GPU/Vulkan inference has not been verified.
 - Cross-conversation long-term personal memory has not been implemented.
 - Organization-wide RAG / project knowledge integration has not been implemented.
-- No public reverse proxy is configured or desired at this stage.
+- Nginx now serves LAN HTTPS at `192.168.11.109` with a temporary self-signed certificate. Preserve LAN access and the SSH tunnel. Verify the current listener, public IP, certificate renewal and MikroTik forwarding before activation. Obtain approval before expanding network exposure.
 
 ### Proposed future work (not yet implemented)
 

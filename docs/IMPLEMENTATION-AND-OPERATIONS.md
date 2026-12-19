@@ -11,7 +11,7 @@
 
 A dedicated Ubuntu server was installed and configured to run local language models through Ollama, with Docker and Open WebUI providing a browser-based chat interface. Administration is performed remotely from the workstation through SSH public-key authentication.
 
-Phase 1 assessment completed, Phase 2 deployment passed, and Phase 3 model/API evaluation completed. The system is operational with loopback-only service bindings and browser access through an SSH tunnel.
+Phase 1 assessment completed, Phase 2 deployment passed, and Phase 3 model/API evaluation completed. Ollama and Open WebUI remain bound to loopback. Users reach WebUI through the LAN HTTPS proxy or the existing SSH tunnel. Public access remains pending.
 
 The server currently uses CPU inference. Intel UHD 730 Vulkan acceleration has not been verified. Persian response quality is inconsistent with the installed small models, and coding benchmark results are weak; these are known limitations, not installation failures.
 
@@ -228,6 +228,8 @@ The proposed `qwen3.5:4b-q4_K_M` Persian/reasoning trial was recommended but was
 
 Open WebUI is the browser interface. Ollama itself is an inference API and does not provide the ChatGPT-like web UI in this deployment.
 
+For LAN access, follow the [certificate and sign-in instructions](../README.md). The steps below cover the independent SSH tunnel.
+
 ### Step 1 — Start the SSH tunnel on the workstation
 
 Run this command in a local terminal on the workstation (not inside the remote SSH shell):
@@ -323,7 +325,8 @@ Then the workstation can call `http://127.0.0.1:11434` while that tunnel remains
 | UFW | Inactive | Do not assume UFW protects Docker-published ports |
 | Docker firewall | Docker forwarding and packet-filter rules enabled | Review Docker-managed rules and avoid publishing unnecessary ports |
 | Ollama API | Loopback-only | Preserve `127.0.0.1:11434` |
-| Open WebUI | Loopback-only and authenticated | Preserve `127.0.0.1:8080`; use SSH tunnel |
+| Open WebUI | Loopback-only and authenticated | Preserve `127.0.0.1:8080` behind Nginx and the SSH tunnel |
+| Nginx | LAN HTTPS and local HTTPS | Replace the temporary certificate before expiry and verify client trust |
 | Bootstrap credential file | Temporary file was reported | Remove after password rotation and login verification |
 | Secrets in Git | None should be committed | Keep secrets, keys, databases and `.env` files out of Git |
 
@@ -337,7 +340,7 @@ https://docs.docker.com/engine/network/packet-filtering-firewalls/
 3. **Coding quality:** the coder model's small benchmark advantage is not enough to trust generated code without review and tests.
 4. **Memory:** conversation persistence in Open WebUI was verified, but cross-conversation long-term personal memory has not been implemented or validated.
 5. **Knowledge base/RAG:** no organization-wide document or repository RAG pipeline has been implemented.
-6. **Remote access:** browser access is currently through an SSH tunnel; no public reverse proxy is configured.
+6. **Remote access:** LAN HTTPS and the SSH tunnel work independently. Internet access has not been enabled by this deployment.
 7. **Firewall:** UFW remains inactive. Docker manages its own firewall rules; review this carefully before changing networking or publishing container ports.
 
 ## 9. Documentation produced on the server
@@ -355,6 +358,8 @@ The following files were reported saved and verified under `~/ai-server/docs/`:
 - `PERSIAN-BENCHMARK.md`
 - `CODING-BENCHMARK.md`
 - `OLLAMA-API-INTEGRATION.md`
+- `NGINX-PREPARATION.md`
+- `NGINX-LAN-ACCESS.md`
 
 Reproducible Phase 3 fixtures, scripts and raw responses were reported under `~/ai-server/phase-3/`.
 
@@ -401,4 +406,67 @@ ss -lntp | grep -E '11434|8080'
 ```
 
 ---
+
+## 12. Nginx preparation on 2026-12-19
+
+Nginx 1.28.3 is enabled and active. Startup was masked during installation to prevent the default HTTP site from opening. The package configuration was backed up at `/root/nginx-before-webui-20261219-150551` before disabling the default site and lifting the mask.
+
+The enabled site at `/etc/nginx/sites-available/open-webui` proxies `127.0.0.1:443` to `127.0.0.1:8080`. It disables response buffering, supports WebSocket upgrades and limits sign-in attempts by IP. The temporary self-signed certificate in `/etc/nginx/webui-tls/` expires on 2027-01-18 UTC. It has no automatic renewal.
+
+### Verification and activation
+
+1. Server checks passed for `nginx -t`, certificate-pinned HTTPS (home 200, anonymous account 401), WebSocket upgrade (101) and Ollama version (0.40.23). The WebSocket probe ended at its two-second timeout after upgrade. Port 80 was closed. No SSH, firewall or routing changes were made.
+2. Before publication, confirm the public IP and forwarding plan, administrator password rotation, trusted certificate issuance and renewal, and approval for the new listener. Follow the [network handoff](MIKROTIK-INTERNET-ACCESS.md).
+3. These initial checks covered loopback only. Section 13 records subsequent LAN tests. Authenticated browser chat, streaming and throttling were not tested.
+
+### Rollback
+
+For this dedicated proxy, run on the server to stop Nginx and disable startup. The original WebUI SSH tunnel remains independent.
+
+```bash
+sudo systemctl disable --now nginx
+```
+
+## 13. LAN activation on 2026-12-19
+
+Nginx now also listens on `192.168.11.109:80` and `:443`. HTTP redirects to the fixed HTTPS address. The site checks the host and allows loopback and `192.168.11.0/24` except gateway `192.168.11.1` to avoid accepting clients translated to that address. Keep WAN forwarding disabled. Reserve the DHCP address to prevent bind failures after an address change. See the [workstation instructions](../README.md) for certificate trust.
+
+### Effective configuration
+
+- The site at `/etc/nginx/sites-enabled/open-webui` accepts TLS 1.2 and 1.3. It checks the request host against the listener address. HTTP redirects preserve the request path and query.
+- Nginx forwards the observed client IP and HTTPS scheme, supports WebSocket upgrades over HTTP/1.1 and waits up to 3,600 seconds between upstream reads. Site access logging and server version disclosure are disabled.
+- The sign-in endpoint `/api/v1/auths/signin` permits an average of 10 requests per minute per client IP with a burst of five and returns 429 for excess requests. WebUI authentication remains enabled and self-registration remains disabled.
+- The local certificate covers `192.168.11.109` and `127.0.0.1`. A future public IP certificate requires separate handling to preserve trust for LAN clients.
+
+### Verification and troubleshooting
+
+From `192.168.11.79`, HTTP returned 308, HTTPS with the verified certificate returned 200, anonymous account access returned 401 and a public IP Host header returned 403. Loopback HTTPS still returned 200. Browser login, off-subnet access, WAN forwarding and chat were not tested. No firewall, SSH or router changes were made.
+
+Run on a LAN workstation after verifying the certificate as described in the README.
+
+```bash
+curl --noproxy '*' -I http://192.168.11.109/
+curl --noproxy '*' --cacert ollama-lan.crt -sS -o /dev/null -w '%{http_code}\n' https://192.168.11.109/
+curl --noproxy '*' --cacert ollama-lan.crt -sS -o /dev/null -w '%{http_code}\n' https://192.168.11.109/api/v1/auths/
+```
+
+For connection refusal, check the DHCP address and listeners. For 403, check the source address and request host. For certificate warnings, verify the fingerprint and expiration before signing in. Run these checks on the server.
+
+```bash
+ip -br -4 addr
+sudo nginx -t
+systemctl is-active nginx
+ss -lnt | grep -E ':(80|443|8080|11434) '
+sudo openssl x509 -in /etc/nginx/webui-tls/test.crt -noout -enddate -fingerprint -sha256
+```
+
+### LAN rollback
+
+To restore loopback-only operation, run on the server after checking for intervening edits.
+
+```bash
+sudo cp -a /root/open-webui-pre-lan-20261219-154010 /etc/nginx/sites-available/open-webui &&
+sudo nginx -t && sudo systemctl reload nginx
+```
+
 **End of report.**
