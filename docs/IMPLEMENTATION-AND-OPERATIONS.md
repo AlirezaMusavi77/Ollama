@@ -3,7 +3,7 @@
 **Repository:** https://github.com/AlirezaMusavi77/Ollama  
 **Remote host / SSH alias:** `ollama`  
 **Report status:** Consolidated from the completed Phase 1–3 assessment and implementation results supplied during the project.  
-**Last consolidated:** 2026-12-19
+**Last consolidated:** 2026-12-20
 
 > This document records verified results reported during implementation. It does not replace a fresh live audit of the server. Where an exact setting was not included in the completion evidence, this report says so rather than guessing.
 
@@ -15,7 +15,7 @@ Phase 1 assessment completed, Phase 2 deployment passed, and Phase 3 model/API e
 
 The server currently uses CPU inference. Intel UHD 730 Vulkan acceleration has not been verified. Persian response quality is inconsistent with the installed small models, and coding benchmark results are weak; these are known limitations, not installation failures.
 
-Persistent cross-conversation AI memory and enterprise knowledge-base/RAG features have **not** been implemented. They remain future work.
+Phase 4 added an opt-in [Local Memory Pipe](PHASE-4-PERSISTENT-MEMORY.md). Enterprise knowledge-base/RAG work remains pending.
 
 ## 2. Hardware and operating system
 
@@ -338,7 +338,7 @@ https://docs.docker.com/engine/network/packet-filtering-firewalls/
 1. **CPU-only inference:** Intel UHD 730 Vulkan acceleration remains unverified. Vulkan tools/runtime were absent during assessment; no GPU inference claim should be made.
 2. **Persian response quality:** both language switching and factual errors were observed with the small general model.
 3. **Coding quality:** the coder model's small benchmark advantage is not enough to trust generated code without review and tests.
-4. **Memory:** conversation persistence in Open WebUI was verified, but cross-conversation long-term personal memory has not been implemented or validated.
+4. **Memory:** explicit project and preferred-language records are supported through Local Memory. Two-account validation is outstanding.
 5. **Knowledge base/RAG:** no organization-wide document or repository RAG pipeline has been implemented.
 6. **Remote access:** LAN HTTPS and the SSH tunnel work independently. Internet access has not been enabled by this deployment.
 7. **Firewall:** UFW remains inactive. Docker manages its own firewall rules; review this carefully before changing networking or publishing container ports.
@@ -370,7 +370,7 @@ These server-side files are not automatically synchronized with this GitHub repo
 1. Verify administrator password rotation and remove the bootstrap JSON file.
 2. Re-audit SSH password authentication and harden it after confirming key-based recovery access.
 3. Back up Open WebUI persistent data and Ollama model data.
-4. Design and implement persistent cross-chat memory as a separate, testable subsystem.
+4. Check browser behavior and isolation with two authorized WebUI accounts before wider use.
 5. Evaluate the recommended Persian/reasoning model only after recording a repeatable baseline and confirming disk/RAM headroom.
 6. Investigate Intel Vulkan acceleration separately; keep CPU as the known-good fallback.
 7. Expand coding benchmarks before selecting a default coding model.
@@ -468,5 +468,13 @@ To restore loopback-only operation, run on the server after checking for interve
 sudo cp -a /root/open-webui-pre-lan-20261219-154010 /etc/nginx/sites-available/open-webui &&
 sudo nginx -t && sudo systemctl reload nginx
 ```
+
+## 14. Phase 4 on 2026-12-20
+
+The [investigation, memory commands, benchmark and recovery procedure](PHASE-4-PERSISTENT-MEMORY.md) cover the live deployment. WebUI base overrides disable automatic built-ins for both stock models. If fabricated calls recur, check the model capability, selected tools and session mode in a new chat. Compare the message text with structured calls.
+
+Select **Local Memory** to manage saved records. Check `Show memories` first if recall fails. The separate `phase4-memory.sqlite3` resides beside `webui.db` on the external Docker volume. Use SQLite online backups for both files during routine operation. The pre-change snapshot predates the separate store. The approved WebUI-only restart preserved the test record. It was then forgotten. Bootstrap login still worked during this phase. Arrange credential rotation separately.
+
+A verified source copy is available at `/root/phase4-deployed-20261220/phase4_memory.py` on the server. The server report at `~/ai-server/docs/PHASE-4-PERSISTENT-MEMORY.md` matched the repository guide by SHA-256 at handoff.
 
 **End of report.**

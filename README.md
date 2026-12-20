@@ -7,7 +7,7 @@ Documentation and operational runbooks for the self-hosted Ollama server running
 - **Phase 1 — Infrastructure assessment:** completed.
 - **Phase 2 — Ollama, Docker and Open WebUI deployment:** passed.
 - **Phase 3 — Model and API evaluation:** completed with quality warnings.
-- **Persistent cross-chat memory:** planned, **not implemented**.
+- **Phase 4 — Local Memory** is available as an opt-in WebUI model with explicit project and preferred-language commands. Two-account isolation still needs verification.
 - **GPU/Vulkan inference:** not verified; CPU inference is the current baseline.
 - **LAN access (2026-12-19)** — Open <https://192.168.11.109/> from `192.168.11.0/24` except gateway `192.168.11.1`. HTTP redirects to HTTPS. Internet publication remains pending.
 
@@ -33,6 +33,7 @@ Documentation and operational runbooks for the self-hosted Ollama server running
 
 ## Documentation
 
+- [Phase 4 memory commands, tests and rollback](docs/PHASE-4-PERSISTENT-MEMORY.md)
 - [Implementation and operations report](docs/IMPLEMENTATION-AND-OPERATIONS.md)
 - [Project startup prompt for Codex or another assistant](docs/PROJECT-STARTUP-PROMPT.md)
 - [MikroTik network preparation for internet access](docs/MIKROTIK-INTERNET-ACCESS.md)
@@ -55,6 +56,14 @@ ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:3000:127.0.0.1:8080 ollama
 ```
 
 Keep the tunnel running, then open [http://127.0.0.1:3000](http://127.0.0.1:3000) in the workstation's browser. Sign in with the administrator account created during setup.
+
+## Use saved memory
+
+1. Select **Local Memory** in the WebUI model picker. Send `Remember project Maple-10 Laravel Vue`.
+2. Start a new chat with **Local Memory** and ask `What is my project?` or `اسم پروژه من چیست؟`.
+3. Use `Show memories`, `Change my project frontend to React` or `Forget my project`. Each save replaces the previous project. Keep credentials out of chat.
+
+The two stock Qwen entries have automatic built-in tools disabled. They do not read the Local Memory store. See the [supported commands and limits](docs/PHASE-4-PERSISTENT-MEMORY.md).
 
 ## Security notes
 
