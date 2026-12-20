@@ -1,5 +1,7 @@
 # Phase 4.1 — Personal memory in Open WebUI
 
+> Historical 1.1.0 reference. Use [Phase 4.2](PHASE-4-2-SEMANTIC-MEMORY.md) for the current deployment and benchmark.
+
 **Deployed 2026-12-20 with verification limits.** The existing `phase4_memory` Pipe is now version 1.1.0. Select **Local Memory** in each new conversation. Its store is independent of chat history and model weights. The two stock Qwen entries still have automatic built-in tools disabled and do not use this store.
 
 ## Use your memories

@@ -1,13 +1,13 @@
 # Ollama Private AI Server
 
-Documentation and operational runbooks for the self-hosted Ollama server running on the `ollama` Ubuntu host.
+Source, tests, documentation and operational runbooks for the self-hosted Ollama server running on the `ollama` Ubuntu host.
 
 ## Project status
 
 - **Phase 1 — Infrastructure assessment:** completed.
 - **Phase 2 — Ollama, Docker and Open WebUI deployment:** passed.
 - **Phase 3 — Model and API evaluation:** completed with quality warnings.
-- **Phase 4.1 — Local Memory** supports multiple projects, personal facts, preferences and relevant context in ordinary chats. Two-account isolation still needs verification.
+- **Phase 4.2 — Local Memory 1.2.0** combines multilingual E5-small embeddings and keyword retrieval on CPU. Saves and edits remain explicit. Two-account isolation still needs verification.
 - **GPU/Vulkan inference:** not verified; CPU inference is the current baseline.
 - **LAN access (2026-12-19)** — Open <https://192.168.11.109/> from `192.168.11.0/24` except gateway `192.168.11.1`. HTTP redirects to HTTPS. Internet publication remains pending.
 
@@ -33,6 +33,7 @@ Documentation and operational runbooks for the self-hosted Ollama server running
 
 ## Documentation
 
+- [Phase 4.2 semantic memory, deployment, benchmarks and rollback](docs/PHASE-4-2-SEMANTIC-MEMORY.md)
 - [Phase 4.1 personal memory commands, tests and recovery](docs/PHASE-4-1-PERSONAL-MEMORY.md)
 - [Historical Phase 4 memory commands, tests and rollback](docs/PHASE-4-PERSISTENT-MEMORY.md)
 - [Implementation and operations report](docs/IMPLEMENTATION-AND-OPERATIONS.md)
@@ -65,6 +66,8 @@ Keep the tunnel running, then open [http://127.0.0.1:3000](http://127.0.0.1:3000
 3. Check `Show memories`. Use `Update my occupation to software engineer` or `Forget my occupation` to manage one record. Never enter credentials.
 
 The stock Qwen entries have automatic built-in tools disabled and do not read this store. See the [bilingual guide](docs/PHASE-4-1-PERSONAL-MEMORY.md) for multiple projects, custom labels and limitations.
+
+The [Pipe](src/memory/phase4_memory.py) keeps facts and vectors in local SQLite. Try `Remember that my operating system is Ubuntu.` followed by `Which Linux distribution do I use?` in a new chat. See the [deployment and test procedure](docs/PHASE-4-2-SEMANTIC-MEMORY.md#backup-installation-and-reindexing) before running the [integration tests](tests/memory/test_semantic.py) or [benchmark](benchmarks/memory/benchmark.py).
 
 ## Security notes
 

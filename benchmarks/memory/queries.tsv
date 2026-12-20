@@ -1,0 +1,63 @@
+split	direction	expected	query
+cal	en-en	company	Which company pays me?
+cal	en-en	occupation	What is my job title?
+cal	en-en	skills	Which tools are in my programming toolkit?
+cal	en-en	os	What OS runs on my laptop?
+cal	en-en	fact:favorite music	What tunes do I enjoy?
+cal	en-en	city	In which town is my home?
+cal	en-fa	occupation	حرفه من چیست؟
+cal	en-fa	company	من برای کدام شرکت کار می‌کنم؟
+cal	fa-en	fact:کار	Describe the software product I am building.
+cal	fa-fa	fact:ورزش	چه ورزشی دوست دارم؟
+cal	en-en	project:pine	What framework powers Pine?
+cal	fa-en	fact:نوشیدنی	What is my morning drink?
+cal	negative	-	Explain database transactions.
+cal	negative	-	Who invented jazz?
+cal	negative	-	پایتخت ژاپن چیست؟
+cal	negative	-	How do I install a package?
+cal	negative	-	Write a poem about rain.
+cal	negative	-	چرا باید از داکر استفاده کرد؟
+eval	en-en	company	Who is my employer?
+eval	en-en	skills	What is my development stack?
+eval	en-en	os	Which Linux distribution do I use?
+eval	en-fa	occupation	شغل من چیست؟
+eval	fa-en	fact:کار	What type of application am I developing?
+eval	negative	-	Explain Laravel database migrations.
+eval	en-en	name	How should you address me by name?
+eval	en-en	occupation	What do I do for a living?
+eval	en-en	company	Where do I work?
+eval	en-en	skills	Which technologies do I use?
+eval	en-en	os	What operating system is on my machine?
+eval	en-en	city	Where do I live?
+eval	en-en	fact:favorite music	Which genre do I listen to most?
+eval	en-en	project:pine	Summarize the Pine project.
+eval	en-en	project:birch	Which frontend did I choose for Birch?
+eval	en-fa	name	اسم من چیست؟
+eval	en-fa	company	کجا کار می‌کنم؟
+eval	en-fa	company	کارفرمای من کیست؟
+eval	en-fa	os	سیستم عامل رایانه من چیست؟
+eval	en-fa	skills	برای ساخت برنامه از چه ابزارهایی استفاده می‌کنم؟
+eval	en-fa	city	من در چه شهری زندگی می‌کنم؟
+eval	en-fa	fact:favorite music	سبک موسیقی مورد علاقه من چیست؟
+eval	en-fa	occupation	چگونه شغل من را توصیف می‌کنی؟
+eval	fa-fa	fact:کار	در حال ساخت چه نرم افزاری هستم؟
+eval	fa-fa	fact:ورزش	فعالیت ورزشی مورد علاقه من چیست؟
+eval	fa-fa	fact:نوشیدنی	صبح چه می‌نوشم؟
+eval	fa-fa	fact:سفر	مقصد تعطیلات بعدی من کجاست؟
+eval	fa-fa	fact:حیوان	حیوان خانگی من چیست؟
+eval	fa-en	fact:ورزش	What physical activity do I enjoy?
+eval	fa-en	fact:نوشیدنی	What beverage do I have after waking up?
+eval	fa-en	fact:سفر	Where am I going for vacation?
+eval	fa-en	fact:حیوان	Which pet do I own?
+eval	fa-en	fact:کار	What kind of software am I working on?
+eval	negative	-	How do I sort an array?
+eval	negative	-	Tell me the capital of France.
+eval	negative	-	Explain how Linux permissions work.
+eval	negative	-	Give me a recipe for bread.
+eval	negative	-	What is Docker Compose?
+eval	negative	-	مزایای معماری میکروسرویس چیست؟
+eval	negative	-	تفاوت ویندوز و لینوکس چیست؟
+eval	negative	-	شعر کوتاهی درباره زمستان بگو.
+eval	negative	-	قواعد بازی شطرنج را توضیح بده.
+eval	negative	-	How should a company recruit new staff?
+eval	negative	-	Who invented the saxophone?

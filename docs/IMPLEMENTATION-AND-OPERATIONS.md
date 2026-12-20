@@ -2,7 +2,7 @@
 
 **Repository:** https://github.com/AlirezaMusavi77/Ollama  
 **Remote host / SSH alias:** `ollama`  
-**Report status:** Includes the historical Phase 1–3 reports and live Phase 4 and 4.1 checks.<br>
+**Report status:** Includes the historical Phase 1–3 reports and live Phase 4 through 4.2 checks.<br>
 **Last consolidated:** 2026-12-20
 
 > This document records verified results reported during implementation. It does not replace a fresh live audit of the server. Where an exact setting was not included in the completion evidence, this report says so rather than guessing.
@@ -15,7 +15,7 @@ Phase 1 assessment completed, Phase 2 deployment passed, and Phase 3 model/API e
 
 The server currently uses CPU inference. Intel UHD 730 Vulkan acceleration has not been verified. Persian response quality is inconsistent with the installed small models, and coding benchmark results are weak; these are known limitations, not installation failures.
 
-Phase 4.1 extended the opt-in [Local Memory Pipe](PHASE-4-1-PERSONAL-MEMORY.md) to personal facts and relevant context. Enterprise knowledge-base/RAG work remains pending.
+Phase 4.2 added local semantic retrieval to the [Local Memory Pipe](PHASE-4-2-SEMANTIC-MEMORY.md). Enterprise knowledge-base/RAG work remains pending.
 
 ## 2. Hardware and operating system
 
@@ -338,7 +338,7 @@ https://docs.docker.com/engine/network/packet-filtering-firewalls/
 1. **CPU-only inference:** Intel UHD 730 Vulkan acceleration remains unverified. Vulkan tools/runtime were absent during assessment; no GPU inference claim should be made.
 2. **Persian response quality:** both language switching and factual errors were observed with the small general model.
 3. **Coding quality:** the coder model's small benchmark advantage is not enough to trust generated code without review and tests.
-4. **Memory:** explicit bilingual commands support multiple named records. Rule-based matching can miss paraphrases. Two-account validation is outstanding.
+4. **Memory:** explicit bilingual commands support multiple named records. Hybrid matching can still miss paraphrases. Two-account validation is outstanding.
 5. **Knowledge base/RAG:** no organization-wide document or repository RAG pipeline has been implemented.
 6. **Remote access:** LAN HTTPS and the SSH tunnel work independently. Internet access has not been enabled by this deployment.
 7. **Firewall:** UFW remains inactive. Docker manages its own firewall rules; review this carefully before changing networking or publishing container ports.
@@ -357,6 +357,7 @@ The following files were reported saved and verified under `~/ai-server/docs/`:
 - `PHASE-3-MODEL-EVALUATION.md`
 - `PHASE-4-PERSISTENT-MEMORY.md`
 - `PHASE-4-1-PERSONAL-MEMORY.md`
+- `PHASE-4-2-SEMANTIC-MEMORY.md`
 - `PERSIAN-BENCHMARK.md`
 - `CODING-BENCHMARK.md`
 - `OLLAMA-API-INTEGRATION.md`
@@ -481,8 +482,14 @@ A verified source copy is available at `/root/phase4-deployed-20261220/phase4_me
 
 ## 15. Phase 4.1 on 2026-12-20
 
-The [personal memory runbook](PHASE-4-1-PERSONAL-MEMORY.md) covers the in-place Pipe update, resource comparison, repeatable tests and rollback. No schema migration or restart was required. Both database snapshots and the previous source are in `/root/phase41-20261220-1508/`. Current source and tests are in `/root/phase41-deployed-20261220/`.
+The [personal memory runbook](PHASE-4-1-PERSONAL-MEMORY.md) covers the in-place Pipe update, resource comparison, repeatable tests and rollback. No schema migration or restart was required. Both database snapshots and the previous source are in `/root/phase41-20261220-1508/`. Phase 4.1 source and tests are in `/root/phase41-deployed-20261220/`.
 
 For missing information, select **Local Memory**, inspect `Show memories` and try the exact label in a fresh chat. If direct recall succeeds but a writing prompt misses a fact, check relevance matching and generated output separately. Avoid restoring an older database for a generation error.
+
+## 16. Phase 4.2 on 2026-12-20
+
+The [semantic memory runbook](PHASE-4-2-SEMANTIC-MEMORY.md) records the selected encoder, version pins, tests, calibration, performance, migration and recovery steps. The pre-upgrade backup is in `/root/phase42-before-20261220/`. Pipe 1.2.0 and its synthetic tests now live in this repository. The local model assets remain on the external volume outside Git.
+
+If direct recall works but paraphrases fail, verify the asset hashes and pinned CPU wheels, compare the live source with Git and check the owner-scoped vector count. The fallback preserves explicit operations. Run reindexing with the matching source after verifying backups. Keep the original SQLite facts and the Phase 4 tool settings intact.
 
 **End of report.**

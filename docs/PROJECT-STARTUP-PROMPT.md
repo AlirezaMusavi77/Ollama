@@ -28,8 +28,9 @@ Before proposing or performing work, read:
 2. `docs/IMPLEMENTATION-AND-OPERATIONS.md`
 3. [Phase 4 memory operations](PHASE-4-PERSISTENT-MEMORY.md)
 4. [Phase 4.1 personal memory](PHASE-4-1-PERSONAL-MEMORY.md)
+5. [Phase 4.2 semantic memory](PHASE-4-2-SEMANTIC-MEMORY.md)
 
-The operations report consolidates the Phase 1–4.1 work, access method, browser tunnel, benchmark findings, security posture, known limitations and next steps.
+The operations report consolidates the Phase 1–4.2 work, access method, browser tunnel, benchmark findings, security posture, known limitations and next steps.
 
 On the remote server, the original operational records are under:
 
@@ -156,19 +157,20 @@ If a command may disrupt SSH connectivity, Docker networking, firewall behavior,
 - Phase 1–3 documentation on the server.
 - Phase 4 on 2026-12-20 added the optional `phase4_memory` WebUI Pipe and disabled automatic built-in tools on both Qwen entries. Preserve the CPU backend and check live model metadata before changing tools. Back up both SQLite databases consistently and preserve the WebUI function source. Never treat chat history as saved memory.
 - Phase 4.1 updated the existing Pipe to 1.1.0. Preserve owner-scoped SQLite keys, bilingual explicit writes, legacy records and relevant context selection. Check the actual deployed source before edits.
+- Phase 4.2 runs Pipe 1.2.0 with E5-small ONNX on CPU. Compare the active source with `src/memory/phase4_memory.py`. Run both memory fixtures and the separated calibration and evaluation benchmark before changing retrieval. Verify backups of both databases, source and configuration. Preserve the authenticated owner boundary, local-only model loading and capability overrides. Keep automatic extraction off until specifically approved.
 
 ### Known limitations
 
 - Small-model Persian output can switch languages or contain factual errors.
 - Coding benchmark results are weak; generated code must be reviewed and tested.
 - GPU/Vulkan inference has not been verified.
-- Local Memory supports multiple records with rule-based retrieval. Native automatic extraction remains off. Only synthetic identity separation has been tested.
+- Local Memory combines keyword rules with owner-scoped semantic ranking. One of 32 positive held-out questions missed at three. Native automatic extraction remains off. Only synthetic identity separation has been tested.
 - Organization-wide RAG / project knowledge integration has not been implemented.
 - Nginx now serves LAN HTTPS at `192.168.11.109` with a temporary self-signed certificate. Preserve LAN access and the SSH tunnel. Verify the current listener, public IP, certificate renewal and MikroTik forwarding before activation. Obtain approval before expanding network exposure.
 
 ### Proposed future work (not yet implemented)
 
-1. Validate Local Memory in two authorized accounts and the browser, then expand bilingual phrasing and test missed and irrelevant context, safety filters and backup restoration.
+1. Validate Local Memory with two authorized accounts and a browser, expand bilingual safety and relevance tests, and evaluate opt-in reviewed extraction for Phase 4.3.
 2. Evaluate a stronger Persian/reasoning model, beginning with a controlled trial of `qwen3.5:4b-q4_K_M` only after approval.
 3. Build a private RAG knowledge base for technical documentation and project knowledge.
 4. Evaluate Intel GPU/Vulkan acceleration independently while retaining CPU fallback.
