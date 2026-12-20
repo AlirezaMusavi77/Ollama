@@ -2,7 +2,7 @@
 
 **Repository:** https://github.com/AlirezaMusavi77/Ollama  
 **Remote host / SSH alias:** `ollama`  
-**Report status:** Consolidated from the completed Phase 1–3 assessment and implementation results supplied during the project.  
+**Report status:** Includes the historical Phase 1–3 reports and live Phase 4 and 4.1 checks.<br>
 **Last consolidated:** 2026-12-20
 
 > This document records verified results reported during implementation. It does not replace a fresh live audit of the server. Where an exact setting was not included in the completion evidence, this report says so rather than guessing.
@@ -15,7 +15,7 @@ Phase 1 assessment completed, Phase 2 deployment passed, and Phase 3 model/API e
 
 The server currently uses CPU inference. Intel UHD 730 Vulkan acceleration has not been verified. Persian response quality is inconsistent with the installed small models, and coding benchmark results are weak; these are known limitations, not installation failures.
 
-Phase 4 added an opt-in [Local Memory Pipe](PHASE-4-PERSISTENT-MEMORY.md). Enterprise knowledge-base/RAG work remains pending.
+Phase 4.1 extended the opt-in [Local Memory Pipe](PHASE-4-1-PERSONAL-MEMORY.md) to personal facts and relevant context. Enterprise knowledge-base/RAG work remains pending.
 
 ## 2. Hardware and operating system
 
@@ -338,7 +338,7 @@ https://docs.docker.com/engine/network/packet-filtering-firewalls/
 1. **CPU-only inference:** Intel UHD 730 Vulkan acceleration remains unverified. Vulkan tools/runtime were absent during assessment; no GPU inference claim should be made.
 2. **Persian response quality:** both language switching and factual errors were observed with the small general model.
 3. **Coding quality:** the coder model's small benchmark advantage is not enough to trust generated code without review and tests.
-4. **Memory:** explicit project and preferred-language records are supported through Local Memory. Two-account validation is outstanding.
+4. **Memory:** explicit bilingual commands support multiple named records. Rule-based matching can miss paraphrases. Two-account validation is outstanding.
 5. **Knowledge base/RAG:** no organization-wide document or repository RAG pipeline has been implemented.
 6. **Remote access:** LAN HTTPS and the SSH tunnel work independently. Internet access has not been enabled by this deployment.
 7. **Firewall:** UFW remains inactive. Docker manages its own firewall rules; review this carefully before changing networking or publishing container ports.
@@ -355,6 +355,8 @@ The following files were reported saved and verified under `~/ai-server/docs/`:
 - `MODEL-BENCHMARK.md`
 - `TROUBLESHOOTING.md`
 - `PHASE-3-MODEL-EVALUATION.md`
+- `PHASE-4-PERSISTENT-MEMORY.md`
+- `PHASE-4-1-PERSONAL-MEMORY.md`
 - `PERSIAN-BENCHMARK.md`
 - `CODING-BENCHMARK.md`
 - `OLLAMA-API-INTEGRATION.md`
@@ -476,5 +478,11 @@ The [investigation, memory commands, benchmark and recovery procedure](PHASE-4-P
 Select **Local Memory** to manage saved records. Check `Show memories` first if recall fails. The separate `phase4-memory.sqlite3` resides beside `webui.db` on the external Docker volume. Use SQLite online backups for both files during routine operation. The pre-change snapshot predates the separate store. The approved WebUI-only restart preserved the test record. It was then forgotten. Bootstrap login still worked during this phase. Arrange credential rotation separately.
 
 A verified source copy is available at `/root/phase4-deployed-20261220/phase4_memory.py` on the server. The server report at `~/ai-server/docs/PHASE-4-PERSISTENT-MEMORY.md` matched the repository guide by SHA-256 at handoff.
+
+## 15. Phase 4.1 on 2026-12-20
+
+The [personal memory runbook](PHASE-4-1-PERSONAL-MEMORY.md) covers the in-place Pipe update, resource comparison, repeatable tests and rollback. No schema migration or restart was required. Both database snapshots and the previous source are in `/root/phase41-20261220-1508/`. Current source and tests are in `/root/phase41-deployed-20261220/`.
+
+For missing information, select **Local Memory**, inspect `Show memories` and try the exact label in a fresh chat. If direct recall succeeds but a writing prompt misses a fact, check relevance matching and generated output separately. Avoid restoring an older database for a generation error.
 
 **End of report.**

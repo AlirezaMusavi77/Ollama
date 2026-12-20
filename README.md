@@ -7,7 +7,7 @@ Documentation and operational runbooks for the self-hosted Ollama server running
 - **Phase 1 — Infrastructure assessment:** completed.
 - **Phase 2 — Ollama, Docker and Open WebUI deployment:** passed.
 - **Phase 3 — Model and API evaluation:** completed with quality warnings.
-- **Phase 4 — Local Memory** is available as an opt-in WebUI model with explicit project and preferred-language commands. Two-account isolation still needs verification.
+- **Phase 4.1 — Local Memory** supports multiple projects, personal facts, preferences and relevant context in ordinary chats. Two-account isolation still needs verification.
 - **GPU/Vulkan inference:** not verified; CPU inference is the current baseline.
 - **LAN access (2026-12-19)** — Open <https://192.168.11.109/> from `192.168.11.0/24` except gateway `192.168.11.1`. HTTP redirects to HTTPS. Internet publication remains pending.
 
@@ -33,7 +33,8 @@ Documentation and operational runbooks for the self-hosted Ollama server running
 
 ## Documentation
 
-- [Phase 4 memory commands, tests and rollback](docs/PHASE-4-PERSISTENT-MEMORY.md)
+- [Phase 4.1 personal memory commands, tests and recovery](docs/PHASE-4-1-PERSONAL-MEMORY.md)
+- [Historical Phase 4 memory commands, tests and rollback](docs/PHASE-4-PERSISTENT-MEMORY.md)
 - [Implementation and operations report](docs/IMPLEMENTATION-AND-OPERATIONS.md)
 - [Project startup prompt for Codex or another assistant](docs/PROJECT-STARTUP-PROMPT.md)
 - [MikroTik network preparation for internet access](docs/MIKROTIK-INTERNET-ACCESS.md)
@@ -59,11 +60,11 @@ Keep the tunnel running, then open [http://127.0.0.1:3000](http://127.0.0.1:3000
 
 ## Use saved memory
 
-1. Select **Local Memory** in the WebUI model picker. Send `Remember project Maple-10 Laravel Vue`.
-2. Start a new chat with **Local Memory** and ask `What is my project?` or `اسم پروژه من چیست؟`.
-3. Use `Show memories`, `Change my project frontend to React` or `Forget my project`. Each save replaces the previous project. Keep credentials out of chat.
+1. Select **Local Memory** in the WebUI model picker. Send `Remember that I am a full-stack developer.` and `Remember that I use Laravel, Vue and Docker.` as separate messages.
+2. Start a new chat with **Local Memory**. Ask `تخصص من چیست؟` or try `Write a short professional bio for me.`
+3. Check `Show memories`. Use `Update my occupation to software engineer` or `Forget my occupation` to manage one record. Never enter credentials.
 
-The two stock Qwen entries have automatic built-in tools disabled. They do not read the Local Memory store. See the [supported commands and limits](docs/PHASE-4-PERSISTENT-MEMORY.md).
+The stock Qwen entries have automatic built-in tools disabled and do not read this store. See the [bilingual guide](docs/PHASE-4-1-PERSONAL-MEMORY.md) for multiple projects, custom labels and limitations.
 
 ## Security notes
 

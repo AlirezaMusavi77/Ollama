@@ -1,5 +1,7 @@
 # Phase 4 — Persistent memory and model behavior
 
+> Historical deployment record. See [Phase 4.1 personal memory](PHASE-4-1-PERSONAL-MEMORY.md) for current commands, limits and backup paths.
+
 ## Live investigation on 2026-12-20
 
 SSH confirmed Ubuntu 26.04.1 LTS, i5-11400, UHD 730, 15,240 MiB usable RAM (16 GB nominal), Docker 29.10.2, Compose 5.8.1, Ollama 0.40.23 and healthy Open WebUI v0.14.1-slim. Both Qwen 2.5 3B tags were present. Ollama reported 100% CPU with a 4,096-token context. Ports 11434 and 8080 remained on loopback. The server-side deployment notes agreed with Docker inspection on the external volume.
